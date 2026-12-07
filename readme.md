@@ -66,4 +66,4 @@ time you run it.
 
 ## License
 
-[MIT](license.md) © 2026-Present Mono Software OPC Private Limited
+[MIT](license.md) © 2026-Present Ajay Gupta / Mono Software OPC Private Limited

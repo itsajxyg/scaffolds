@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026-Present Mono Software OPC Private Limited
+Copyright (c) 2026-Present Ajay Gupta / Mono Software OPC Private Limited
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
