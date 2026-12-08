@@ -18,7 +18,7 @@ world home page, a 404 page and a 500 page, and nothing else.
 3. Claude asks you once for the project's values (name, slug, URLs, keys), fills
    them into every placeholder, writes each file exactly as given, installs
    dependencies with Bun and commits the scaffold locally. **It never pushes.**
-4. Run the acceptance checks in section 5 of the spec (`bun run lint`,
+4. Run the acceptance checks at the end of the spec (`bun run lint`,
    `bun run tsc`, plus the build or test suite for that stack).
 
 If you don't have a value yet (Supabase keys, Sentry DSNs, an EAS project id),
@@ -30,7 +30,7 @@ end. It never invents keys.
 | Spec | Stack |
 | --- | --- |
 | [spec/astro.md](spec/astro.md) | Astro 6 (static) · Vercel adapter · TypeScript (strict) · Tailwind v4 · class-based dark mode · view transitions · sitemap · ESLint 8 + Prettier 2 · Husky (pre-push lint + tsc) · Bun. Optional companion-app URLs. |
-| [spec/react.md](spec/react.md) | Currently the same Astro stack as `astro.md`, without the companion-app URLs. |
+| [spec/react.md](spec/react.md) | React 19 SPA · Vite 8 · TypeScript · Tailwind v4 · class-based dark mode · React Router 7 · TanStack Query 5 · Supabase (Postgres, Auth, Storage, edge functions) · Sentry · Vitest + Testing Library (95% per-file coverage) · ESLint 8 + Prettier 3 · Husky + lint-staged · Vercel · Bun. |
 | [spec/react-native.md](spec/react-native.md) | Expo SDK 58 (React Native 0.88, new architecture) · TypeScript · React Navigation 7 with universal links · NativeWind 4 · TanStack Query 5 (persisted) · Zustand 5 · Zod 4 · Supabase (Postgres, Auth, Storage, edge functions) · Sentry · jest-expo (100% coverage) · ESLint 9 + Prettier 3 · Husky + lint-staged · EAS dev/prod variants · Bun. |
 
 Every generated project ships with:
