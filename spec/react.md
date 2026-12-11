@@ -105,34 +105,34 @@ bootstrapping. ESLint stays on 8 with `.eslintrc.json` and `@typescript-eslint`
 ├── public/
 │   └── robots.txt                 (favicon.png, apple-touch-icon.png, og.png go here)
 ├── src/
-│   ├── App.tsx
+│   ├── app.tsx
 │   ├── config.ts
 │   ├── index.css
 │   ├── main.tsx
 │   ├── vite-env.d.ts
 │   ├── components/
-│   │   ├── ErrorBoundary.tsx
-│   │   ├── PageTitle.tsx
-│   │   ├── ThemeToggle.tsx
-│   │   ├── UpdateBanner.tsx
-│   │   ├── Wordmark.tsx
+│   │   ├── error-boundary.tsx
+│   │   ├── page-title.tsx
+│   │   ├── theme-toggle.tsx
+│   │   ├── update-banner.tsx
+│   │   ├── wordmark.tsx
 │   │   └── ui.tsx
 │   ├── context/
-│   │   ├── AppUpdateContext.tsx
-│   │   └── ThemeContext.tsx
+│   │   ├── app-update-context.tsx
+│   │   └── theme-context.tsx
 │   ├── lib/
-│   │   ├── queryClient.ts
+│   │   ├── query-client.ts
 │   │   ├── sentry.ts
 │   │   ├── supabase.ts
 │   │   └── theme.ts
 │   ├── pages/
-│   │   ├── Home.tsx
-│   │   ├── NotFound.tsx
-│   │   └── ServerError.tsx
+│   │   ├── home.tsx
+│   │   ├── not-found.tsx
+│   │   └── server-error.tsx
 │   ├── test/
 │   │   ├── render.tsx
 │   │   ├── setup.ts
-│   │   └── supabaseMock.ts
+│   │   └── supabase-mock.ts
 │   └── types/
 │       └── db.ts
 ├── supabase/
@@ -170,7 +170,7 @@ and don't scatter them:
 
 | Area                    | Location                                                 |
 | ----------------------- | -------------------------------------------------------- |
-| Pages (one per route)   | `src/pages/`, wired in `src/App.tsx`                     |
+| Pages (one per route)   | `src/pages/`, wired in `src/app.tsx`                     |
 | Components              | `src/components/` (shared primitives in `ui.tsx`)        |
 | Context providers       | `src/context/`                                           |
 | Cross-cutting hooks     | `src/hooks/`                                             |
@@ -201,7 +201,7 @@ and don't scatter them:
   sits **outside** `BrowserRouter`. So `ServerError` never uses `Link` or a
   router hook: it links with plain `<a href="/">`.
 - **jsdom has no `matchMedia`.** Tests that render the real `ThemeProvider`
-  stub it (see `ThemeContext.test.tsx`); page tests mock `@/context/ThemeContext`.
+  stub it (see `theme-context.test.tsx`); page tests mock `@/context/theme-context`.
 - **Every `VITE_*` value is public** (inlined into the bundle). The Supabase
   anon key and Sentry DSNs are public by design; anything secret lives in
   Supabase secrets and is reached through an edge function.
@@ -1108,7 +1108,7 @@ interface ImportMeta {
   /*
    * Lock the document to the viewport: html fills the screen and never
    * scrolls itself. Scrolling is opt-in — only real scroll containers (the
-   * route column in App.tsx, drawers, dropdowns) enable overflow. This kills
+   * route column in app.tsx, drawers, dropdowns) enable overflow. This kills
    * the stacked html + inner scrollbars.
    */
   html {
@@ -1218,11 +1218,11 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import "@/index.css";
-import { App } from "@/App";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { AppUpdateProvider } from "@/context/AppUpdateContext";
-import { ThemeProvider } from "@/context/ThemeContext";
-import { queryClient } from "@/lib/queryClient";
+import { App } from "@/app";
+import { ErrorBoundary } from "@/components/error-boundary";
+import { AppUpdateProvider } from "@/context/app-update-context";
+import { ThemeProvider } from "@/context/theme-context";
+import { queryClient } from "@/lib/query-client";
 import { initErrorTracking } from "@/lib/sentry";
 
 // Error tracking boots first so anything that throws while the rest of the
@@ -1246,14 +1246,14 @@ createRoot(document.getElementById("root")!).render(
 );
 ```
 
-### `src/App.tsx`
+### `src/app.tsx`
 
 ```tsx
 import { Route, Routes } from "react-router-dom";
-import { UpdateBanner } from "@/components/UpdateBanner";
-import { Home } from "@/pages/Home";
-import { NotFound } from "@/pages/NotFound";
-import { ServerError } from "@/pages/ServerError";
+import { UpdateBanner } from "@/components/update-banner";
+import { Home } from "@/pages/home";
+import { NotFound } from "@/pages/not-found";
+import { ServerError } from "@/pages/server-error";
 
 /**
  * The route table. The update banner sits above every route, and the routes
@@ -1285,18 +1285,18 @@ export function App() {
 }
 ```
 
-### `src/App.test.tsx`
+### `src/app.test.tsx`
 
 ```tsx
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { App } from "@/App";
+import { App } from "@/app";
 import { renderWithProviders } from "@/test/render";
 
-vi.mock("@/context/AppUpdateContext", () => ({
+vi.mock("@/context/app-update-context", () => ({
   useAppUpdate: () => ({ needRefresh: false, update: vi.fn() }),
 }));
-vi.mock("@/context/ThemeContext", () => ({
+vi.mock("@/context/theme-context", () => ({
   useTheme: () => ({
     preference: "system",
     resolved: "light",
@@ -1446,7 +1446,7 @@ describe("supabase client", () => {
 });
 ```
 
-### `src/lib/queryClient.ts`
+### `src/lib/query-client.ts`
 
 ```ts
 import { QueryClient } from "@tanstack/react-query";
@@ -1460,11 +1460,11 @@ export const queryClient = new QueryClient({
 });
 ```
 
-### `src/lib/queryClient.test.ts`
+### `src/lib/query-client.test.ts`
 
 ```ts
 import { describe, expect, it } from "vitest";
-import { queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/query-client";
 
 describe("queryClient", () => {
   it("does not refetch on window focus", () => {
@@ -1914,7 +1914,7 @@ describe("watchSystemTheme", () => {
 });
 ```
 
-### `src/context/ThemeContext.tsx`
+### `src/context/theme-context.tsx`
 
 ```tsx
 import {
@@ -2001,13 +2001,13 @@ export function useTheme(): ThemeState {
 }
 ```
 
-### `src/context/ThemeContext.test.tsx`
+### `src/context/theme-context.test.tsx`
 
 ```tsx
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ThemeProvider, useTheme } from "@/context/ThemeContext";
+import { ThemeProvider, useTheme } from "@/context/theme-context";
 
 type Listener = (event: MediaQueryListEvent) => void;
 let darkOs = false;
@@ -2093,7 +2093,7 @@ describe("ThemeProvider", () => {
 });
 ```
 
-### `src/context/AppUpdateContext.tsx`
+### `src/context/app-update-context.tsx`
 
 ```tsx
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
@@ -2179,7 +2179,7 @@ export function useAppUpdate(): AppUpdateState {
 }
 ```
 
-### `src/context/AppUpdateContext.test.tsx`
+### `src/context/app-update-context.test.tsx`
 
 ```tsx
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -2189,7 +2189,7 @@ import {
   AppUpdateProvider,
   UPDATE_CHECK_INTERVAL_MS,
   useAppUpdate,
-} from "@/context/AppUpdateContext";
+} from "@/context/app-update-context";
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <AppUpdateProvider>{children}</AppUpdateProvider>
@@ -2395,7 +2395,7 @@ describe("Button", () => {
 });
 ```
 
-### `src/components/Wordmark.tsx`
+### `src/components/wordmark.tsx`
 
 ```tsx
 import { APP_NAME } from "@/config";
@@ -2413,12 +2413,12 @@ export function Wordmark({ className = "" }: { className?: string }) {
 }
 ```
 
-### `src/components/Wordmark.test.tsx`
+### `src/components/wordmark.test.tsx`
 
 ```tsx
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Wordmark } from "@/components/Wordmark";
+import { Wordmark } from "@/components/wordmark";
 import { APP_NAME } from "@/config";
 
 describe("Wordmark", () => {
@@ -2435,7 +2435,7 @@ describe("Wordmark", () => {
 });
 ```
 
-### `src/components/PageTitle.tsx`
+### `src/components/page-title.tsx`
 
 ```tsx
 import { APP_NAME } from "@/config";
@@ -2451,12 +2451,12 @@ export function PageTitle({ title }: { title?: string }) {
 }
 ```
 
-### `src/components/PageTitle.test.tsx`
+### `src/components/page-title.test.tsx`
 
 ```tsx
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { PageTitle } from "@/components/PageTitle";
+import { PageTitle } from "@/components/page-title";
 import { APP_NAME } from "@/config";
 
 describe("PageTitle", () => {
@@ -2472,12 +2472,12 @@ describe("PageTitle", () => {
 });
 ```
 
-### `src/components/ThemeToggle.tsx`
+### `src/components/theme-toggle.tsx`
 
 ```tsx
 import { IconDeviceDesktop, IconMoon, IconSun } from "@tabler/icons-react";
 import type { Icon } from "@tabler/icons-react";
-import { useTheme } from "@/context/ThemeContext";
+import { useTheme } from "@/context/theme-context";
 import type { ThemePreference } from "@/lib/theme";
 
 const OPTIONS: { value: ThemePreference; label: string; icon: Icon }[] = [
@@ -2548,15 +2548,15 @@ export function ThemeToggle() {
 }
 ```
 
-### `src/components/ThemeToggle.test.tsx`
+### `src/components/theme-toggle.test.tsx`
 
 ```tsx
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { useTheme } from "@/context/ThemeContext";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { useTheme } from "@/context/theme-context";
 
-vi.mock("@/context/ThemeContext", () => ({ useTheme: vi.fn() }));
+vi.mock("@/context/theme-context", () => ({ useTheme: vi.fn() }));
 const setPreference = vi.fn();
 
 const theme = (
@@ -2609,11 +2609,11 @@ describe("ThemeToggle", () => {
 });
 ```
 
-### `src/components/UpdateBanner.tsx`
+### `src/components/update-banner.tsx`
 
 ```tsx
 import { APP_NAME } from "@/config";
-import { useAppUpdate } from "@/context/AppUpdateContext";
+import { useAppUpdate } from "@/context/app-update-context";
 
 /**
  * Mandatory "new version available" strip, rendered above every route. It has
@@ -2646,15 +2646,15 @@ export function UpdateBanner() {
 }
 ```
 
-### `src/components/UpdateBanner.test.tsx`
+### `src/components/update-banner.test.tsx`
 
 ```tsx
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { UpdateBanner } from "@/components/UpdateBanner";
-import { useAppUpdate } from "@/context/AppUpdateContext";
+import { UpdateBanner } from "@/components/update-banner";
+import { useAppUpdate } from "@/context/app-update-context";
 
-vi.mock("@/context/AppUpdateContext", () => ({ useAppUpdate: vi.fn() }));
+vi.mock("@/context/app-update-context", () => ({ useAppUpdate: vi.fn() }));
 const update = vi.fn();
 
 beforeEach(() => vi.clearAllMocks());
@@ -2679,12 +2679,12 @@ describe("UpdateBanner", () => {
 });
 ```
 
-### `src/components/ErrorBoundary.tsx`
+### `src/components/error-boundary.tsx`
 
 ```tsx
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { captureError } from "@/lib/sentry";
-import { ServerError } from "@/pages/ServerError";
+import { ServerError } from "@/pages/server-error";
 
 type Props = { children: ReactNode };
 type State = { error: Error | null };
@@ -2717,12 +2717,12 @@ export class ErrorBoundary extends Component<Props, State> {
 }
 ```
 
-### `src/components/ErrorBoundary.test.tsx`
+### `src/components/error-boundary.test.tsx`
 
 ```tsx
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { ErrorBoundary } from "@/components/error-boundary";
 import { captureError } from "@/lib/sentry";
 
 vi.mock("@/lib/sentry", () => ({ captureError: vi.fn() }));
@@ -2759,12 +2759,12 @@ describe("ErrorBoundary", () => {
 });
 ```
 
-### `src/pages/Home.tsx`
+### `src/pages/home.tsx`
 
 ```tsx
-import { PageTitle } from "@/components/PageTitle";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { Wordmark } from "@/components/Wordmark";
+import { PageTitle } from "@/components/page-title";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Wordmark } from "@/components/wordmark";
 
 export function Home() {
   return (
@@ -2785,16 +2785,16 @@ export function Home() {
 }
 ```
 
-### `src/pages/Home.test.tsx`
+### `src/pages/home.test.tsx`
 
 ```tsx
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Home } from "@/pages/Home";
+import { Home } from "@/pages/home";
 import { APP_NAME } from "@/config";
 import { renderWithProviders } from "@/test/render";
 
-vi.mock("@/context/ThemeContext", () => ({
+vi.mock("@/context/theme-context", () => ({
   useTheme: () => ({
     preference: "system",
     resolved: "light",
@@ -2815,12 +2815,12 @@ describe("Home", () => {
 });
 ```
 
-### `src/pages/NotFound.tsx`
+### `src/pages/not-found.tsx`
 
 ```tsx
 import { Link } from "react-router-dom";
-import { PageTitle } from "@/components/PageTitle";
-import { Wordmark } from "@/components/Wordmark";
+import { PageTitle } from "@/components/page-title";
+import { Wordmark } from "@/components/wordmark";
 import { buttonClasses } from "@/components/ui";
 
 export function NotFound() {
@@ -2853,12 +2853,12 @@ export function NotFound() {
 }
 ```
 
-### `src/pages/NotFound.test.tsx`
+### `src/pages/not-found.test.tsx`
 
 ```tsx
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { NotFound } from "@/pages/NotFound";
+import { NotFound } from "@/pages/not-found";
 import { renderWithProviders } from "@/test/render";
 
 describe("NotFound", () => {
@@ -2874,11 +2874,11 @@ describe("NotFound", () => {
 });
 ```
 
-### `src/pages/ServerError.tsx`
+### `src/pages/server-error.tsx`
 
 ```tsx
-import { PageTitle } from "@/components/PageTitle";
-import { Wordmark } from "@/components/Wordmark";
+import { PageTitle } from "@/components/page-title";
+import { Wordmark } from "@/components/wordmark";
 import { buttonClasses } from "@/components/ui";
 
 /**
@@ -2917,12 +2917,12 @@ export function ServerError() {
 }
 ```
 
-### `src/pages/ServerError.test.tsx`
+### `src/pages/server-error.test.tsx`
 
 ```tsx
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { ServerError } from "@/pages/ServerError";
+import { ServerError } from "@/pages/server-error";
 
 describe("ServerError", () => {
   it("renders without a router and reloads through a plain link", () => {
@@ -2982,7 +2982,7 @@ export function renderWithProviders(
 }
 ```
 
-### `src/test/supabaseMock.ts`
+### `src/test/supabase-mock.ts`
 
 ```ts
 import { vi } from "vitest";
@@ -3599,6 +3599,7 @@ Go through these rules before every session:
 6. Beyond linter rules: no dead code, no commented-out blocks left behind, no console logs in committed code.
 7. Style against the design tokens in `src/index.css` (`bg-bg`, `text-muted`, `bg-accent`…), never literal colours; reach for `dark:` only when one token can't cover both themes. See `docs/theming.md`.
 8. ALWAYS honor ESLINT and Prettier configurations
+9. Use kebab-case for filenames (for example, `error-boundary.tsx`); preserve extensions and `.test` suffixes.
 
 ## Architecture
 
@@ -3730,7 +3731,7 @@ There is no custom application server. Business rules live in three places: the 
 
 ```
 src/
-  App.tsx            Route table; the update banner above every route
+  app.tsx            Route table; the update banner above every route
   main.tsx           React root; mounts providers
   config.ts          App-wide constants (app name, URLs from env)
   context/           React context providers (theme, app updates)
@@ -3758,7 +3759,7 @@ Path alias `@/*` → `src/*` (configured in `tsconfig.app.json`, `vite.config.ts
 ```
 ErrorBoundary            catches render errors, reports them, shows the 500 page
   ThemeProvider          light/dark state; follows the OS unless overridden
-    QueryClientProvider  the shared TanStack Query cache (src/lib/queryClient.ts)
+    QueryClientProvider  the shared TanStack Query cache (src/lib/query-client.ts)
       BrowserRouter
         AppUpdateProvider  watches /version.json for a newer deploy
           App            the route table
@@ -3796,7 +3797,7 @@ The browser only ever holds the **anon** key. Every read and write is authorized
 
 ## Where to put new things
 
-- New route → a file under `src/pages`, wired in `App.tsx`.
+- New route → a file under `src/pages`, wired in `app.tsx`.
 - New shared query or logic → a module in `src/lib`; keep pure helpers separate from server wrappers.
 - New table → a Supabase migration that ships its RLS policies in the same change; add the row type to `src/types/db.ts`.
 - New server-side capability needing a secret → an edge function under `supabase/functions`, with its JWT decision recorded in `config.toml`.
@@ -3877,7 +3878,7 @@ The Supabase client (`src/lib/supabase.ts`) throws at startup if `VITE_SUPABASE_
 
 Vitest + React Testing Library (`@testing-library/react`, `jest-dom`, `user-event`) in a jsdom environment. Config lives in `vitest.config.ts` (separate from `vite.config.ts` so tests skip the Tailwind and version-file plugins and define `__APP_VERSION__` as `"test"`; the `@` alias is mirrored). `src/test/setup.ts` registers the jest-dom matchers and unmounts after each test. Test globals are off: import `describe`, `it`, `expect` and `vi` from `vitest`.
 
-Name tests `<file>.test.ts(x)` and colocate them with the file they cover. Mock modules with `vi.mock` (the shared Supabase client throws without env vars, so mock `@/lib/supabase` in anything that imports it). jsdom has no `matchMedia`: stub it in tests that render the real `ThemeProvider`, or mock `@/context/ThemeContext`.
+Name tests `<file>.test.ts(x)` and colocate them with the file they cover. Mock modules with `vi.mock` (the shared Supabase client throws without env vars, so mock `@/lib/supabase` in anything that imports it). jsdom has no `matchMedia`: stub it in tests that render the real `ThemeProvider`, or mock `@/context/theme-context`.
 
 ### Coverage
 
@@ -3889,7 +3890,7 @@ Tests run in the `America/Los_Angeles` zone (set in `vitest.config.ts`), a zone 
 
 | File              | Use                                                                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `supabaseMock.ts` | `createSupabaseMock()` for `vi.mock("@/lib/supabase")`; `queryChain({ data, error, count })` is a thenable query builder whose methods are spies |
+| `supabase-mock.ts` | `createSupabaseMock()` for `vi.mock("@/lib/supabase")`; `queryChain({ data, error, count })` is a thenable query builder whose methods are spies |
 | `render.tsx`      | `renderWithProviders` wraps a component in a router and a non-retrying query client                                                              |
 
 ## TypeScript
@@ -3912,7 +3913,7 @@ Project-references setup: `tsconfig.json` → `tsconfig.app.json` (app, `src/`) 
 A new deploy never swaps under an open session:
 
 - The `versionFile()` plugin in `vite.config.ts` bakes a build id (`VERCEL_GIT_COMMIT_SHA`, or the build time locally) into the bundle as `__APP_VERSION__` and writes the same id to `dist/version.json`. `vercel.json` serves that file `no-cache`.
-- `AppUpdateProvider` (`src/context/AppUpdateContext.tsx`, mounted in `main.tsx`) fetches `/version.json` on load, when the tab becomes visible again, and every 5 minutes, in production only. A different id sets `needRefresh`.
+- `AppUpdateProvider` (`src/context/app-update-context.tsx`, mounted in `main.tsx`) fetches `/version.json` on load, when the tab becomes visible again, and every 5 minutes, in production only. A different id sets `needRefresh`.
 - `UpdateBanner` reads it and renders a mandatory accent strip above every route with an **Update now** button that reloads the page. It has no dismiss.
 
 ## Error tracking
@@ -3999,13 +4000,13 @@ persist a choice must still get the OS preference, not an exception before first
 paint. When a write fails, `ThemeToggle` says so rather than implying the choice
 stuck.
 
-**`src/context/ThemeContext.tsx`** holds the React state and is mounted at the
+**`src/context/theme-context.tsx`** holds the React state and is mounted at the
 root in `main.tsx`, outside the router. It lives there rather than inside the
 toggle because the OS-appearance listener has to run whether or not the control
 is on screen. The listener is gated on the preference, so an explicit choice
 wins and picking **System** starts following again immediately.
 
-**`src/components/ThemeToggle.tsx`** is the control — a radio group, because
+**`src/components/theme-toggle.tsx`** is the control — a radio group, because
 there are three states with exactly one active. It renders the _choice_, not the
 resolved theme, so "System" stays lit while it is what's in force.
 
